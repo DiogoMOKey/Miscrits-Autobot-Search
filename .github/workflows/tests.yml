@@ -10,6 +10,33 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install linters
+        run: pip install black isort flake8
+
+      - name: black (formatting)
+        run: black --check --diff .
+
+      - name: isort (import order)
+        run: isort --check-only --diff .
+
+      - name: flake8 (lint)
+        run: flake8 .
+
   test:
     # the bot uses the Windows API, so tests run on Windows only
     runs-on: windows-latest

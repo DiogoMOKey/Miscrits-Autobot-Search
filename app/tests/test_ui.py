@@ -38,6 +38,7 @@ def images(tmp_path, monkeypatch):
     for name in ("target_a.png", "target_b.png", "Old_target.png", "character.png"):
         shutil.copy(hunter.CHARACTER_PATH, tmp_path / name)
     import cv2
+
     cv2.imwrite(str(tmp_path / "target_a.png"), src)
     monkeypatch.setattr(hunter, "IMG_DIR", str(tmp_path))
     return tmp_path
@@ -52,6 +53,7 @@ def test_live_choice():
 
 def test_queue_writer_skips_empty():
     import queue
+
     q = queue.Queue()
     w = ui.QueueWriter(q)
     w.write("")

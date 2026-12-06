@@ -16,10 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import cv2  # noqa: E402
+
 import miscrits_hunter as hunter  # noqa: E402
 
-SWATCH = {"Common": "#9e9e9e", "Rare": "#3b82f6", "Epic": "#22c55e",
-          "Exotic": "#a855f7", "Legendary": "#f59e0b"}
+SWATCH = {"Common": "#9e9e9e", "Rare": "#3b82f6", "Epic": "#22c55e", "Exotic": "#a855f7", "Legendary": "#f59e0b"}
 
 
 class LiveChoice:
@@ -75,10 +75,12 @@ class App:
         quick = ttk.Frame(box)
         quick.grid(row=0, column=2, rowspan=5, sticky="ne", padx=(30, 0))
         ttk.Button(quick, text="Legendary only", command=lambda: self.pick(["Legendary"])).pack(fill="x", pady=2)
-        ttk.Button(quick, text="Epic and up",
-                   command=lambda: self.pick(["Epic", "Exotic", "Legendary"])).pack(fill="x", pady=2)
-        ttk.Button(quick, text="All except Common",
-                   command=lambda: self.pick(hunter.RARITIES[1:])).pack(fill="x", pady=2)
+        ttk.Button(quick, text="Epic and up", command=lambda: self.pick(["Epic", "Exotic", "Legendary"])).pack(
+            fill="x", pady=2
+        )
+        ttk.Button(quick, text="All except Common", command=lambda: self.pick(hunter.RARITIES[1:])).pack(
+            fill="x", pady=2
+        )
         ttk.Button(quick, text="Clear", command=lambda: self.pick([])).pack(fill="x", pady=2)
 
         # --- buttons ---
@@ -94,8 +96,9 @@ class App:
         # --- object picker ---
         ttk.Label(bar, text="Object:").pack(side="left", padx=(14, 4))
         self.target_var = tk.StringVar()
-        self.target_box = ttk.Combobox(bar, textvariable=self.target_var, state="readonly", width=18,
-                                       postcommand=self.scan_targets)
+        self.target_box = ttk.Combobox(
+            bar, textvariable=self.target_var, state="readonly", width=18, postcommand=self.scan_targets
+        )
         self.target_box.pack(side="left")
         self.target_box.bind("<<ComboboxSelected>>", lambda _: self.show_preview())
         self.preview = tk.Label(bar)
@@ -110,8 +113,16 @@ class App:
         logf.grid(row=2, column=0, sticky="nsew", padx=12, pady=(0, 12))
         logf.columnconfigure(0, weight=1)
         logf.rowconfigure(0, weight=1)
-        self.log = tk.Text(logf, height=14, wrap="word", state="disabled",
-                           font=("Consolas", 9), bg="#1e1e1e", fg="#d4d4d4", insertbackground="#d4d4d4")
+        self.log = tk.Text(
+            logf,
+            height=14,
+            wrap="word",
+            state="disabled",
+            font=("Consolas", 9),
+            bg="#1e1e1e",
+            fg="#d4d4d4",
+            insertbackground="#d4d4d4",
+        )
         self.log.grid(row=0, column=0, sticky="nsew")
         sb = ttk.Scrollbar(logf, command=self.log.yview)
         sb.grid(row=0, column=1, sticky="ns")
@@ -123,8 +134,10 @@ class App:
         self.scan_targets()
         self.show_preview()
         self.update_choice()
-        print("Keep the game window fully on screen and put this window beside it.\n"
-              "Tick the rarities to stop on, then press Start.")
+        print(
+            "Keep the game window fully on screen and put this window beside it.\n"
+            "Tick the rarities to stop on, then press Start."
+        )
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.pump)
 
@@ -216,8 +229,7 @@ class App:
         if not self.choice.items:
             print("Tick at least one rarity first.")
             return
-        self.run_in_thread(lambda: hunter.hunt(self.choice),
-                           "Running - stop on: " + ", ".join(self.choice.items))
+        self.run_in_thread(lambda: hunter.hunt(self.choice), "Running - stop on: " + ", ".join(self.choice.items))
 
     def test(self):
         self.run_in_thread(hunter.test, "Testing...")
@@ -238,8 +250,11 @@ class App:
                 if s is None:
                     self.finished()
                     continue
-                tag = ("found",) if "FOUND" in s else ("warn",) if ("WARNING" in s or "NOT" in s
-                                                                    or "ERROR" in s or "Missing" in s) else ()
+                tag = (
+                    ("found",)
+                    if "FOUND" in s
+                    else ("warn",) if ("WARNING" in s or "NOT" in s or "ERROR" in s or "Missing" in s) else ()
+                )
                 self.log.config(state="normal")
                 self.log.insert("end", s, tag)
                 self.log.see("end")

@@ -20,7 +20,7 @@ class FakeScreen:
 
     def grab(self, box):
         l, t = box["left"], box["top"]
-        part = self.img[t:t + box["height"], l:l + box["width"]]
+        part = self.img[t : t + box["height"], l : l + box["width"]]
         alpha = np.full(part.shape[:2] + (1,), 255, np.uint8)
         return np.concatenate([part, alpha], axis=2)
 

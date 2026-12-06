@@ -90,14 +90,20 @@ python app/miscrits_hunter.py --setup
 
 ### Tests
 
-Install the development dependencies and run the test suite:
+Install the development dependencies, then run the tests and code-quality checks:
 
 ```powershell
 pip install -r app/requirements-dev.txt
-pytest app
+cd app
+pytest                # tests
+black --check .       # formatting
+isort --check-only .  # import order
+flake8 .              # lint
 ```
 
-The tests run on simulated screens, so the game doesn't need to be open. They also run automatically on GitHub Actions for every push and pull request.
+To fix formatting and import order automatically, run `black .` and `isort .` from `app`.
+
+The tests run on simulated screens, so the game doesn't need to be open. Tests and code-quality checks also run automatically on GitHub Actions for every push and pull request.
 
 ### Project structure
 
@@ -112,6 +118,7 @@ Miscrits-Autobot-Search/
     ├── images/                 Object screenshots (target_*.png) and character image
     ├── data/                   Calibration and detection reference files
     ├── tests/                  Automated tests
-    ├── pytest.ini
-    └── requirements-dev.txt    Test dependencies
+    ├── pyproject.toml          Tool settings (black, isort, pytest)
+    ├── .flake8                 Lint settings
+    └── requirements-dev.txt    Test and lint dependencies
 ```

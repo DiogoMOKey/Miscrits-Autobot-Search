@@ -42,24 +42,26 @@ import numpy as np
 from pynput import keyboard, mouse
 
 # ---------------- settings you may want to tweak ----------------
+# fmt: off
 STOP_KEY = keyboard.Key.f8
-HOVER_BEFORE_CLICK = 0.5    # s the mouse rests on a spot before clicking
-BATTLE_TIMEOUT = 6          # s to wait for a battle after clicking the object (none = item drop / cooldown)
-CLICK_AGAIN_DELAY = 1.5     # s before clicking the object again when no battle started
-TARGET_CONFIDENCE = 0.70    # minimum match for images/target_*.png (lower if not found, raise if misclicks)
+HOVER_BEFORE_CLICK = 0.5                   # s the mouse rests on a spot before clicking
+BATTLE_TIMEOUT = 6                         # s to wait for a battle after clicking the object (none = drop / cooldown)
+CLICK_AGAIN_DELAY = 1.5                    # s before clicking the object again when no battle started
+TARGET_CONFIDENCE = 0.70                   # min match for images/target_*.png (lower if not found, raise if misclicks)
 TARGET_SCALES = (1.0, 0.9, 1.1, 0.8, 1.2)  # image sizes tried, in case the game is zoomed
-CLICK_HOLD = 0.1            # s the mouse button is held down
-CHARACTER_CONFIDENCE = 0.55 # minimum match for images/character.png
-UNDER_CHARACTER = (0.076, 0.53)    # object offset from the character centre, in character heights
-UNDER_CHARACTER_CONFIDENCE = 0.45  # minimum match for an object partly hidden by the character
-RARITY_CHECK_TIME = 2.5     # s spent reading the rarity once a battle starts
-CARD_NOT_FOUND_WAIT = 5.0   # extra s to look for the crit card before stopping (never flees unread)
-RUN_RETRY_WAIT = 3.0        # s to wait after Run + Yes before checking the battle ended
-RUN_MAX_TRIES = 10          # Run attempts before giving up (escape can fail)
-CONFIRM_POPUP_WAIT = 1.0    # s between clicking Run and clicking Yes in the flee popup
-AFTER_RUN_BUTTON_WAIT = 1.0 # s after leaving a battle before clicking the object again
-BATTLE_MAX_DIFF = 30        # max difference (0-255) from the Run button reference to count as "in battle"
-STOP_RARITIES = ("Legendary",)  # default rarities to stop on (override with --stop)
+CLICK_HOLD = 0.1                           # s the mouse button is held down
+CHARACTER_CONFIDENCE = 0.55                # minimum match for images/character.png
+UNDER_CHARACTER = (0.076, 0.53)            # object offset from the character centre, in character heights
+UNDER_CHARACTER_CONFIDENCE = 0.45          # minimum match for an object partly hidden by the character
+RARITY_CHECK_TIME = 2.5                    # s spent reading the rarity once a battle starts
+CARD_NOT_FOUND_WAIT = 5.0                  # extra s to look for the crit card before stopping (never flees unread)
+RUN_RETRY_WAIT = 3.0                       # s to wait after Run + Yes before checking the battle ended
+RUN_MAX_TRIES = 10                         # Run attempts before giving up (escape can fail)
+CONFIRM_POPUP_WAIT = 1.0                   # s between clicking Run and clicking Yes in the flee popup
+AFTER_RUN_BUTTON_WAIT = 1.0                # s after leaving a battle before clicking the object again
+BATTLE_MAX_DIFF = 30                       # max diff (0-255) from the Run button reference to count as "in battle"
+STOP_RARITIES = ("Legendary",)             # default rarities to stop on (override with --stop)
+# fmt: on
 # ----------------------------------------------------------------
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -182,9 +184,10 @@ def grab(sct, box):
     b = min(box["top"] + box["height"], scr["top"] + scr["height"])
     out = np.zeros((box["height"], box["width"], 3), np.uint8)
     if r > l and b > t:
-        part = cv2.cvtColor(np.array(sct.grab({"left": l, "top": t, "width": r - l, "height": b - t})),
-                            cv2.COLOR_BGRA2BGR)
-        out[t - box["top"]:b - box["top"], l - box["left"]:r - box["left"]] = part
+        part = cv2.cvtColor(
+            np.array(sct.grab({"left": l, "top": t, "width": r - l, "height": b - t})), cv2.COLOR_BGRA2BGR
+        )
+        out[t - box["top"] : b - box["top"], l - box["left"] : r - box["left"]] = part
     return out
 
 
@@ -192,8 +195,7 @@ def off_screen(sct, rect):
     """True if part of the game window is outside the screen."""
     x, y, w, h = rect
     scr = sct.monitors[0]
-    return (x < scr["left"] or y < scr["top"] or
-            x + w > scr["left"] + scr["width"] or y + h > scr["top"] + scr["height"])
+    return x < scr["left"] or y < scr["top"] or x + w > scr["left"] + scr["width"] or y + h > scr["top"] + scr["height"]
 
 
 # ---------------- battle detection ----------------
@@ -208,8 +210,17 @@ def in_battle(sct, game, ref):
 
 
 # ---------------- rarity detection ----------------
-HUES = [("red", 0, 8), ("orange", 8, 18), ("yellow", 18, 38), ("green", 38, 85),
-        ("cyan", 85, 100), ("blue", 100, 130), ("purple", 130, 155), ("pink", 155, 170), ("red", 170, 181)]
+HUES = [
+    ("red", 0, 8),
+    ("orange", 8, 18),
+    ("yellow", 18, 38),
+    ("green", 38, 85),
+    ("cyan", 85, 100),
+    ("blue", 100, 130),
+    ("purple", 130, 155),
+    ("pink", 155, 170),
+    ("red", 170, 181),
+]
 
 
 def colour_name(img):
@@ -228,7 +239,7 @@ def colour_name(img):
 
 
 CORNER_SAMPLE = (5, 6, 3, 3)  # x, y, w, h of the triangle inside the corner template
-RARITY_SEARCH = (0.20, 0.12)   # half size (fraction of window) searched around the saved rarity spot
+RARITY_SEARCH = (0.20, 0.12)  # half size (fraction of window) searched around the saved rarity spot
 CORNER_MAX_DIFF = 900
 _corner = None
 
@@ -270,13 +281,21 @@ def rarity_triangle(sct, game):
     _, (lx, ly), s = best
     sx, sy, sw, sh = CORNER_SAMPLE
     px, py = lx + int(sx * s), ly + int(sy * s)
-    return frame[py:py + max(2, int(sh * s)), px:px + max(2, int(sw * s))]
+    return frame[py : py + max(2, int(sh * s)), px : px + max(2, int(sw * s))]
 
 
 # triangle colour -> rarity (Legendary sits right on the orange/yellow border, so both count)
-RARITY_BY_COLOUR = {"grey": "Common", "white": "Common", "blue": "Rare", "cyan": "Rare",
-                    "green": "Epic", "purple": "Exotic", "pink": "Exotic",
-                    "orange": "Legendary", "yellow": "Legendary"}
+RARITY_BY_COLOUR = {
+    "grey": "Common",
+    "white": "Common",
+    "blue": "Rare",
+    "cyan": "Rare",
+    "green": "Epic",
+    "purple": "Exotic",
+    "pink": "Exotic",
+    "orange": "Legendary",
+    "yellow": "Legendary",
+}
 RARITIES = ["Common", "Rare", "Epic", "Exotic", "Legendary"]
 
 
@@ -398,9 +417,9 @@ class TargetFinder:
         py = int(loc[1] + th / 2 + UNDER_CHARACTER[1] * th)
 
         # search for the partly hidden object around that point
-        r =int(th * 0.8)
+        r = int(th * 0.8)
         ax0, ay0 = max(0, px - r), max(0, py - r)
-        area = frame[ay0:min(fh, py + r), ax0:min(fw, px + r)]
+        area = frame[ay0 : min(fh, py + r), ax0 : min(fw, px + r)]
         obest = (-1.0, None)
         for _, tpl in self.targets:
             for s in TARGET_SCALES:
@@ -421,6 +440,7 @@ def start_stop_key_listener():
         if key == STOP_KEY:
             STOP.set()
             return False
+
     kl = keyboard.Listener(on_press=on_press)
     kl.start()
     return kl
@@ -429,6 +449,7 @@ def start_stop_key_listener():
 def alert():
     try:
         import winsound
+
         for _ in range(6):
             winsound.Beep(1200, 350)
             time.sleep(0.12)
@@ -478,8 +499,10 @@ def hunt(stop_rarities):
                     continue
                 if off_screen(sct, game.rect):
                     if not warned:
-                        log("WARNING: part of the game window is OFF SCREEN - the rarity can't be read there. "
-                            "Move the game window fully onto the screen.")
+                        log(
+                            "WARNING: part of the game window is OFF SCREEN - the rarity can't be read there. "
+                            "Move the game window fully onto the screen."
+                        )
                         warned = True
                 else:
                     warned = False
@@ -514,8 +537,10 @@ def hunt(stop_rarities):
                 if colour == "-":  # never flee from a crit that couldn't be checked
                     x, y, w, h = game.rect
                     cv2.imwrite(DEBUG_PATH, grab(sct, {"left": x, "top": y, "width": w, "height": h}))
-                    log(f"Battle #{battles}: could NOT read the rarity - stopping instead of running away. "
-                        f"Screenshot saved to {DEBUG_PATH}")
+                    log(
+                        f"Battle #{battles}: could NOT read the rarity - stopping instead of running away. "
+                        f"Screenshot saved to {DEBUG_PATH}"
+                    )
                     alert()
                     return
 
@@ -588,19 +613,29 @@ def test():
         pos, how = TargetFinder(game, load_targets()).locate(sct)
     print(f"Object      : {how}" + (f" at {pos}" if pos else ""))
     print(f"In battle   : {'YES' if d <= BATTLE_MAX_DIFF else 'no'}  (diff {d:.1f}, max {BATTLE_MAX_DIFF})")
-    print(f"Rarity      : {rarity_of(name)} ({name} RGB{rgb}) "
-          f"{'(triangle found)' if tri is not None else '(card not found)'}")
-    print(f"Run at {game.to_screen(cfg['run'])}, Yes at "
-          f"{game.to_screen(cfg['after_run']) if 'after_run' in cfg else 'not set'}")
+    print(
+        f"Rarity      : {rarity_of(name)} ({name} RGB{rgb}) "
+        f"{'(triangle found)' if tri is not None else '(card not found)'}"
+    )
+    print(
+        f"Run at {game.to_screen(cfg['run'])}, Yes at "
+        f"{game.to_screen(cfg['after_run']) if 'after_run' in cfg else 'not set'}"
+    )
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Miscrits rarity hunter")
     ap.add_argument("--setup", action="store_true", help="point at Run, rarity triangle and Yes")
     ap.add_argument("--test", action="store_true", help="show what is detected right now")
-    ap.add_argument("--stop", nargs="+", metavar="RARITY", type=str.capitalize,
-                    choices=RARITIES[1:], default=list(STOP_RARITIES),
-                    help="rarities that stop the script: Rare Epic Exotic Legendary (default: Legendary)")
+    ap.add_argument(
+        "--stop",
+        nargs="+",
+        metavar="RARITY",
+        type=str.capitalize,
+        choices=RARITIES[1:],
+        default=list(STOP_RARITIES),
+        help="rarities that stop the script: Rare Epic Exotic Legendary (default: Legendary)",
+    )
     args = ap.parse_args()
     try:
         if args.setup:
