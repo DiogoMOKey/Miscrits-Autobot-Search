@@ -16,10 +16,19 @@ def solid(bgr, size=6):
 
 
 # ---------------- colours / rarities ----------------
-@pytest.mark.parametrize("hue, expected", [
-    (4, "red"), (13, "orange"), (28, "yellow"), (60, "green"),
-    (92, "cyan"), (115, "blue"), (142, "purple"), (162, "pink"),
-])
+@pytest.mark.parametrize(
+    "hue, expected",
+    [
+        (4, "red"),
+        (13, "orange"),
+        (28, "yellow"),
+        (60, "green"),
+        (92, "cyan"),
+        (115, "blue"),
+        (142, "purple"),
+        (162, "pink"),
+    ],
+)
 def test_colour_name_hues(hue, expected):
     name, share, _ = hunter.colour_name(solid(hsv_colour(hue)))
     assert name == expected
@@ -36,11 +45,20 @@ def test_colour_name_returns_rgb_average():
     assert rgb == (30, 20, 10)
 
 
-@pytest.mark.parametrize("colour, rarity", [
-    ("grey", "Common"), ("white", "Common"), ("blue", "Rare"), ("cyan", "Rare"),
-    ("green", "Epic"), ("purple", "Exotic"), ("pink", "Exotic"),
-    ("orange", "Legendary"), ("yellow", "Legendary"),
-])
+@pytest.mark.parametrize(
+    "colour, rarity",
+    [
+        ("grey", "Common"),
+        ("white", "Common"),
+        ("blue", "Rare"),
+        ("cyan", "Rare"),
+        ("green", "Epic"),
+        ("purple", "Exotic"),
+        ("pink", "Exotic"),
+        ("orange", "Legendary"),
+        ("yellow", "Legendary"),
+    ],
+)
 def test_rarity_of(colour, rarity):
     assert hunter.rarity_of(colour) == rarity
 
@@ -73,13 +91,16 @@ def test_grab_fully_off_screen_is_black():
     assert out.shape == (8, 8, 3) and not out.any()
 
 
-@pytest.mark.parametrize("rect, expected", [
-    ((0, 0, 1200, 800), False),
-    ((100, 100, 500, 500), False),
-    ((1000, 100, 400, 300), True),
-    ((-5, 0, 100, 100), True),
-    ((0, 700, 100, 200), True),
-])
+@pytest.mark.parametrize(
+    "rect, expected",
+    [
+        ((0, 0, 1200, 800), False),
+        ((100, 100, 500, 500), False),
+        ((1000, 100, 400, 300), True),
+        ((-5, 0, 100, 100), True),
+        ((0, 700, 100, 200), True),
+    ],
+)
 def test_off_screen(rect, expected):
     assert hunter.off_screen(FakeScreen(noise_screen()), rect) is expected
 
@@ -101,8 +122,9 @@ def test_game_box_is_centred_with_minimum_size():
 def screen_with_run_button(game, ref):
     screen = noise_screen()
     box = game.box(game.cfg["run"], *hunter.RUN_BOX)
-    screen[box["top"]:box["top"] + box["height"], box["left"]:box["left"] + box["width"]] = \
-        cv2.resize(ref, (box["width"], box["height"]))
+    screen[box["top"] : box["top"] + box["height"], box["left"] : box["left"] + box["width"]] = cv2.resize(
+        ref, (box["width"], box["height"])
+    )
     return screen
 
 
@@ -123,21 +145,24 @@ def screen_with_card(game, triangle_bgr):
     """Noise screen with the rarity corner drawn near the saved rarity spot."""
     tpl = cv2.imread(hunter.CORNER_TPL_PATH, cv2.IMREAD_COLOR).copy()
     sx, sy, sw, sh = hunter.CORNER_SAMPLE
-    tpl[sy:sy + sh, sx:sx + sw] = triangle_bgr
+    tpl[sy : sy + sh, sx : sx + sw] = triangle_bgr
     screen = noise_screen()
     x, y = game.to_screen(game.cfg["rarity"])
     x, y = x - 5, max(game.rect[1], y - 10)
-    screen[y:y + tpl.shape[0], x:x + tpl.shape[1]] = tpl
+    screen[y : y + tpl.shape[0], x : x + tpl.shape[1]] = tpl
     return screen
 
 
-@pytest.mark.parametrize("bgr, rarity", [
-    ((128, 128, 128), "Common"),
-    (hsv_colour(115), "Rare"),
-    (hsv_colour(60), "Epic"),
-    (hsv_colour(142), "Exotic"),
-    (hsv_colour(20), "Legendary"),
-])
+@pytest.mark.parametrize(
+    "bgr, rarity",
+    [
+        ((128, 128, 128), "Common"),
+        (hsv_colour(115), "Rare"),
+        (hsv_colour(60), "Epic"),
+        (hsv_colour(142), "Exotic"),
+        (hsv_colour(20), "Legendary"),
+    ],
+)
 def test_rarity_triangle_reads_each_rarity(bgr, rarity):
     game = make_game()
     tri = hunter.rarity_triangle(FakeScreen(screen_with_card(game, bgr)), game)
@@ -156,7 +181,7 @@ def test_corner_template_and_mask_match():
     assert tpl is not None and mask is not None
     assert tpl.shape[:2] == mask.shape
     sx, sy, sw, sh = hunter.CORNER_SAMPLE
-    assert not mask[sy:sy + sh, sx:sx + sw].any(), "the triangle must not be part of the mask"
+    assert not mask[sy : sy + sh, sx : sx + sw].any(), "the triangle must not be part of the mask"
 
 
 # ---------------- object finder ----------------
@@ -171,7 +196,7 @@ def test_target_finder_returns_centre_of_object():
     name, tpl = hunter.load_targets()[0]
     screen = noise_screen()
     ox, oy = 400, 300  # screen position of the object's top-left
-    screen[oy:oy + tpl.shape[0], ox:ox + tpl.shape[1]] = tpl
+    screen[oy : oy + tpl.shape[0], ox : ox + tpl.shape[1]] = tpl
     finder = hunter.TargetFinder(game, [(name, tpl)])
     pos, how = finder.locate(FakeScreen(screen))
     assert pos == (ox + tpl.shape[1] // 2, oy + tpl.shape[0] // 2)
@@ -202,12 +227,14 @@ def test_target_finder_looks_under_character():
     char = finder.character[0]
     screen = noise_screen()
     cx, cy = 500, 300
-    screen[cy:cy + char.shape[0], cx:cx + char.shape[1]] = char
+    screen[cy : cy + char.shape[0], cx : cx + char.shape[1]] = char
     pos, how = finder.locate(FakeScreen(screen))
     assert "under your character" in how
     th, tw = char.shape[:2]
-    expected = (game.rect[0] + int(cx - game.rect[0] + tw / 2 + hunter.UNDER_CHARACTER[0] * th),
-                game.rect[1] + int(cy - game.rect[1] + th / 2 + hunter.UNDER_CHARACTER[1] * th))
+    expected = (
+        game.rect[0] + int(cx - game.rect[0] + tw / 2 + hunter.UNDER_CHARACTER[0] * th),
+        game.rect[1] + int(cy - game.rect[1] + th / 2 + hunter.UNDER_CHARACTER[1] * th),
+    )
     assert abs(pos[0] - expected[0]) <= th and abs(pos[1] - expected[1]) <= th
 
 

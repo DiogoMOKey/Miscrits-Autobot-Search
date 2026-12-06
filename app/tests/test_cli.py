@@ -35,6 +35,11 @@ def test_config_has_all_positions():
 
 
 def test_required_data_files_exist():
-    for path in (hunter.CONFIG_PATH, hunter.RUN_REF_PATH, hunter.CORNER_TPL_PATH,
-                 hunter.CORNER_MASK_PATH, hunter.CHARACTER_PATH):
+    for path in (
+        hunter.CONFIG_PATH,
+        hunter.RUN_REF_PATH,
+        hunter.CORNER_TPL_PATH,
+        hunter.CORNER_MASK_PATH,
+        hunter.CHARACTER_PATH,
+    ):
         assert os.path.exists(path), path

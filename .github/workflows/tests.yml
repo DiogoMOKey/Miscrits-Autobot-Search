@@ -10,6 +10,33 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install linters
+        run: pip install black isort flake8
+
+      - name: black (formatting)
+        run: black --check --diff .
+
+      - name: isort (import order)
+        run: isort --check-only --diff .
+
+      - name: flake8 (lint)
+        run: flake8 .
+
   test:
     # the bot uses the Windows API, so tests run on Windows only
     runs-on: windows-latest
@@ -27,15 +54,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: |
+            requirements.txt
+            app/requirements-dev.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r app/requirements-dev.txt
 
       - name: Compile check
-        run: python -m compileall -q miscrits_hunter.py miscrits_ui.py
+        run: python -m compileall -q app
 
       - name: Run tests
+        working-directory: app
         run: pytest -v

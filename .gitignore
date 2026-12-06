@@ -16,7 +16,7 @@ env/
 htmlcov/
 
 # Runtime output
-data/debug_card_not_found.png
+app/data/debug_card_not_found.png
 *.log
 
 # Editors / OS

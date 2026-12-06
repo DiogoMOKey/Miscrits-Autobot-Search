@@ -7,6 +7,10 @@ Miscrits Autobot Search is a desktop automation tool for the game **Miscrits**. 
 3. If the rarity isn't one you selected, it flees and repeats.
 4. When a Miscrit of a selected rarity appears, it stops and plays a sound alert.
 
+<p align="center">
+  <img src="app/images/ui.png" alt="Miscrits Autobot Search interface" width="620">
+</p>
+
 ## Requirements
 
 - Windows 10 or 11
@@ -26,7 +30,7 @@ pip install -r requirements.txt
 Double-click **`Start Miscrits Hunter.bat`**, or run:
 
 ```powershell
-python miscrits_ui.py
+python app/miscrits_ui.py
 ```
 
 Before pressing **Start**:
@@ -55,10 +59,10 @@ Select one or more rarities to stop on:
 
 ### Object selection
 
-The **Object** list contains every `target_*.png` image in the `images` folder.
+The **Object** list contains every `target_*.png` image in the `app/images` folder.
 
 - Choose the object to click, or choose **All targets** to click the best match on screen.
-- To add a new object, save a screenshot of it as `images/target_<name>.png`.
+- To add a new object, save a screenshot of it as `app/images/target_<name>.png`.
 
 ### Detection test
 
@@ -72,35 +76,49 @@ The **Object** list contains every `target_*.png` image in the `images` folder.
 ### Safety behaviour
 
 - If the rarity cannot be read, the bot stops rather than fleeing.
-- In that case, it saves a screenshot to `data/debug_card_not_found.png` for troubleshooting.
+- In that case, it saves a screenshot to `app/data/debug_card_not_found.png` for troubleshooting.
 
 ### Calibration
 
-Button positions are stored in `data/config.json` relative to the game window, so they adapt to the window's size.
+Button positions are stored in `app/data/config.json` relative to the game window, so they adapt to the window's size.
 
 To recalibrate, run:
 
 ```powershell
-python miscrits_hunter.py --setup
+python app/miscrits_hunter.py --setup
 ```
 
 ### Tests
 
-Install the development dependencies and run the test suite:
+Install the development dependencies, then run the tests and code-quality checks:
 
 ```powershell
-pip install -r requirements-dev.txt
-pytest
+pip install -r app/requirements-dev.txt
+cd app
+pytest                # tests
+black --check .       # formatting
+isort --check-only .  # import order
+flake8 .              # lint
 ```
 
-The tests run on simulated screens, so the game doesn't need to be open. They also run automatically on GitHub Actions for every push and pull request.
+To fix formatting and import order automatically, run `black .` and `isort .` from `app`.
+
+The tests run on simulated screens, so the game doesn't need to be open. Tests and code-quality checks also run automatically on GitHub Actions for every push and pull request.
 
 ### Project structure
 
-| Path                 | Description                                            |
-|----------------------|--------------------------------------------------------|
-| `miscrits_ui.py`     | Desktop interface                                      |
-| `miscrits_hunter.py` | Automation engine and settings; can also run from the command line |
-| `images/`            | Object screenshots (`target_*.png`) and character image |
-| `data/`              | Calibration and detection reference files              |
-| `tests/`             | Automated tests                                        |
+```text
+Miscrits-Autobot-Search/
+├── Start Miscrits Hunter.bat   Launcher
+├── README.md
+├── requirements.txt            Runtime dependencies
+└── app/
+    ├── miscrits_ui.py          Desktop interface
+    ├── miscrits_hunter.py      Automation engine and settings (also runs from the command line)
+    ├── images/                 Object screenshots (target_*.png) and character image
+    ├── data/                   Calibration and detection reference files
+    ├── tests/                  Automated tests
+    ├── pyproject.toml          Tool settings (black, isort, pytest)
+    ├── .flake8                 Lint settings
+    └── requirements-dev.txt    Test and lint dependencies
+```
