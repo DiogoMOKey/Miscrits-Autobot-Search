@@ -7,6 +7,10 @@ Miscrits Autobot Search is a desktop automation tool for the game **Miscrits**. 
 3. If the rarity isn't one you selected, it flees and repeats.
 4. When a Miscrit of a selected rarity appears, it stops and plays a sound alert.
 
+<p align="center">
+  <img src="images/ui.png" alt="Miscrits Autobot Search interface" width="620">
+</p>
+
 ## Requirements
 
 - Windows 10 or 11
