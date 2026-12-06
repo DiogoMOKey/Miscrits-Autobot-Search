@@ -27,15 +27,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: |
+            requirements.txt
+            app/requirements-dev.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r app/requirements-dev.txt
 
       - name: Compile check
-        run: python -m compileall -q miscrits_hunter.py miscrits_ui.py
+        run: python -m compileall -q app
 
       - name: Run tests
+        working-directory: app
         run: pytest -v

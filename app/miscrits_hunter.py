@@ -9,10 +9,10 @@ Loop:
                                    otherwise       -> Run + Yes, then click the object again
 
 Usage:
-  python miscrits_ui.py                                  (desktop interface)
-  python miscrits_hunter.py [--stop Epic Legendary ...]  (command line, default: Legendary)
-  python miscrits_hunter.py --test                       (shows what it detects right now)
-  python miscrits_hunter.py --setup                      (calibrate Run / rarity / Yes positions)
+  python app/miscrits_ui.py                                  (desktop interface)
+  python app/miscrits_hunter.py [--stop Epic Legendary ...]  (command line, default: Legendary)
+  python app/miscrits_hunter.py --test                       (shows what it detects right now)
+  python app/miscrits_hunter.py --setup                      (calibrate Run / rarity / Yes positions)
 
 Stop: F8, or Ctrl+C in the terminal.
 """

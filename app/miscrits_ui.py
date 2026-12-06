@@ -1,7 +1,7 @@
 """
 Miscrits Autobot Search - desktop interface for miscrits_hunter.py
 
-Run:  python miscrits_ui.py   (or double-click "Start Miscrits Hunter.bat")
+Run:  python app/miscrits_ui.py   (or double-click "Start Miscrits Hunter.bat")
 """
 
 import glob
